@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DogBreed OS</title>
+  <meta name="description"
+    content="Explore dog breeds with DogBreed OS. View futuristic dashboard stats, compare breeds, and give virtual treats in this premium macOS-style Dog Finder.">
+  <link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/svgs/solid/paw.svg">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="apple-os">
+
+  <!-- Background -->
+  <div class="background-orchestration d-none d-md-block">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <!-- Hero Landing -->
+  <div id="hero-section"
+    class="d-flex flex-column justify-content-center align-items-center vh-100 position-relative z-1 text-center apple-hero px-3">
+    <h1 class="hero-title tracking-tight mb-2">Dogs.</h1>
+    <h2 class="hero-subtitle mb-4 pb-2 fw-light">Powerful. Friendly. Yours.</h2>
+    <div class="d-flex gap-3 hero-actions align-items-center">
+      <button id="buyBoneBtn" class="btn btn-apple-primary rounded-pill px-4 py-2 fs-6 fw-medium pulse-glow-btn">Buy a
+        Bone</button>
+      <a href="#" class="btn-apple-link fs-6 fw-medium d-flex align-items-center"
+        onclick="openApp('dogLibraryApp')">Library <i class="fa-solid fa-chevron-right ms-2 fs-7"></i></a>
+    </div>
+    <div class="mt-4 glass-badge px-4 py-2 rounded-pill">
+      <i class="fa-solid fa-bone text-warning me-2"></i> <span id="treatCounter" class="fw-bold">0</span> <span
+        class="fw-light">Treats Given by Community</span>
+    </div>
+  </div>
+
+  <!-- Apple Dock -->
+  <div class="dock-container z-3">
+    <div class="apple-dock shadow-lg">
+      <div class="dock-item" onclick="openApp('dogLibraryApp')">
+        <div class="dock-icon bg-gradient-app text-white shadow-lg">
+          <i class="fa-solid fa-paw fs-2"></i>
+        </div>
+        <div class="dock-indicator d-none" id="dock-indicator-library"></div>
+        <span class="dock-tooltip">Library</span>
+      </div>
+      <div class="dock-item" onclick="toggleSpotlight()">
+        <div class="dock-icon bg-gradient-search text-white shadow-lg">
+          <i class="fa-solid fa-magnifying-glass fs-3"></i>
+        </div>
+        <span class="dock-tooltip">Search</span>
+      </div>
+      <div class="dock-item" onclick="toggleTheme()">
+        <div class="dock-icon bg-gradient-theme text-white shadow-lg">
+          <i class="fa-solid fa-circle-half-stroke fs-3"></i>
+        </div>
+        <span class="dock-tooltip">Theme</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Window: Dog Library -->
+  <div id="dogLibraryApp" class="apple-window">
+    <div class="app-sidebar apple-glass">
+      <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-bottom apple-border">
+        <h6 class="m-0 fw-bold text-apple-text">Library</h6>
+        <button class="btn btn-sm btn-apple-secondary rounded-pill px-3 fw-medium"
+          onclick="closeApp('dogLibraryApp')">Back to Home</button>
+      </div>
+      <div class="p-3">
+        <div class="position-relative mb-4">
+          <i
+            class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-apple-muted"></i>
+          <input type="text" id="searchInput" class="w-100 apple-input ps-5" placeholder="Search breeds...">
+          <kbd class="position-absolute shadow-sm top-50 end-0 translate-middle-y me-2"
+            style="font-family: inherit; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(150,150,150,0.2); pointer-events: none;">⌘K</kbd>
+        </div>
+        <h6 class="text-apple-muted text-uppercase fw-bold mb-2" style="font-size: 0.75rem;">Groups</h6>
+        <ul class="nav flex-column gap-1 mb-4" id="groupFilterList"></ul>
+        <h6 class="text-apple-muted text-uppercase fw-bold mb-2 mt-4" style="font-size: 0.75rem;">Compare</h6>
+        <p class="text-apple-muted lh-sm fw-light" style="font-size: 0.8rem">Click the "+" icon on cards to add them to
+          your comparison tray.</p>
+      </div>
+    </div>
+
+    <div class="app-main bg-apple-surface">
+      <div
+        class="app-topbar p-3 apple-glass border-bottom apple-border sticky-top d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold text-apple-text d-flex align-items-center gap-2"><i
+            class="fa-solid fa-paw text-primary fs-5"></i> All Breeds</h5>
+        <span class="badge bg-secondary rounded-pill bg-opacity-50 border border-secondary fw-medium"
+          id="breedCountBadge">0</span>
+      </div>
+      <div id="loadingIndicator" class="text-center py-5 mt-5">
+        <div class="spinner-border text-apple-muted mb-3"></div>
+        <div class="text-apple-muted fw-medium small">Accessing Encylopedia...</div>
+      </div>
+      <div class="container-fluid p-4">
+        <div id="breedGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4 pb-5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotlight Search -->
+  <div id="spotlightOverlay" class="spotlight-overlay d-none">
+    <div class="spotlight-container apple-glass shadow-lg">
+      <div class="spotlight-header d-flex align-items-center px-4 py-3 border-bottom apple-border">
+        <i class="fa-solid fa-magnifying-glass fs-4 text-apple-muted me-3"></i>
+        <input type="text" id="spotlightInput" class="spotlight-input fw-light"
+          placeholder="Search breeds, groups, characteristics...">
+        <kbd class="ms-auto"
+          style="font-family: inherit; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(150,150,150,0.2);">ESC</kbd>
+      </div>
+      <div class="spotlight-body p-2">
+        <div class="px-3 pt-2 pb-1 text-apple-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Top Hits</div>
+        <div id="spotlightResults" class="d-flex flex-column gap-1 px-2 pb-2">
+          <!-- Results injected here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Details Pop-up (The Modal) -->
+  <div id="dogModal" class="zoom-in-entrance"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 3000;">
+    <div class="modal-overlay"
+      style="position: absolute; width:100%; height:100%; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); background: rgba(0,0,0,0.7);"
+      onclick="document.getElementById('closeModal').click()"></div>
+
+    <div class="futuristic-modal position-relative"
+      style="width: 90vw; max-width: 1000px; height: 85vh; margin: 7.5vh auto; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.8); color: white;">
+
+      <button id="closeModal" class="futuristic-close-btn">&times;</button>
+
+      <div class="futuristic-scroll-container h-100" style="overflow-y: auto;" onscroll="updateScrollProgress(this)">
+        <div id="scrollProgressBar"
+          style="position: sticky; top: 0; left: 0; height: 3px; background: #007bff; width: 0%; z-index: 6000; box-shadow: 0 0 10px #007bff; transition: width 0.1s;">
+        </div>
+
+        <div class="p-4 p-md-5" id="futuristicModalContent">
+          <!-- Content injected here via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Tray -->
+  <div id="compareTray" class="compare-tray apple-glass shadow-lg" style="display: none;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="m-0 fw-bold text-apple-text">Compare Breeds (<span id="compareCount">0</span>/2)</h6>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-apple-secondary rounded-pill px-3" onclick="clearCompareTray()">Clear</button>
+        <button class="btn btn-sm btn-apple-primary rounded-pill px-3 fw-medium" id="btnCompareAction"
+          onclick="openComparisonOverlay()" disabled>Compare</button>
+      </div>
+    </div>
+    <div class="d-flex gap-3 h-100" id="compareSlotsContainer">
+      <!-- Slots filled by JS -->
+    </div>
+  </div>
+
+  <!-- Comparison Overlay -->
+  <div id="comparisonOverlay" class="comparison-overlay d-none">
+    <div class="comparison-container apple-glass shadow-lg d-flex flex-column">
+      <div
+        class="comparison-header p-4 border-bottom apple-border d-flex justify-content-between align-items-center bg-apple-panel">
+        <h3 class="m-0 fw-bold text-apple-text tracking-tight d-flex align-items-center gap-2"><i
+            class="fa-solid fa-bolt text-warning"></i> Head-to-Head Comparison</h3>
+        <button class="btn btn-close-custom shadow-sm" onclick="closeComparisonOverlay()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div
+        class="comparison-body p-4 flex-grow-1 overflow-y-auto bg-apple-surface d-flex flex-column justify-content-center">
+        <div id="compareDogsContent" class="w-100 max-w-700 mx-auto">
+          <!-- Dog cards injected here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer
+    style="position: absolute; bottom: 0; width: 100vw; font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; padding: 20px; z-index: 1; pointer-events: none;">
+    This project is a non-commercial fan-made tribute created for educational purposes. All design inspirations belong
+    to Apple Inc.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
